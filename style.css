@@ -1,4 +1,5 @@
 #plot-nudge {
+    --pn-pad: clamp(16px, 4vw, 24px);
     --pn-surface: var(--SmartThemeBlurTintColor);
     --pn-input: color-mix(in srgb, var(--pn-surface), var(--pn-text) 4%);
     --pn-hover: color-mix(in srgb, var(--pn-surface), var(--pn-text) 12%);
@@ -10,7 +11,10 @@
     width: min(476px, calc(100% - 24px));
     max-height: calc(100dvh - 24px);
     overflow: auto;
-    padding: clamp(16px, 4vw, 24px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--pn-border) transparent;
+    padding: var(--pn-pad);
+    scroll-padding-bottom: 104px;
     margin: auto;
     border: 1px solid var(--pn-border);
     border-radius: 12px;
@@ -74,7 +78,7 @@
 #plot-nudge legend { margin-bottom: 7px; padding: 0; font-weight: 600; }
 #plot-nudge .pn-modes {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3px;
     padding: 3px;
     border: 1px solid var(--pn-border);
@@ -83,6 +87,7 @@
 }
 #plot-nudge .pn-mode {
     position: relative;
+    box-sizing: border-box;
     display: grid;
     min-height: 35px;
     place-items: center;
@@ -108,8 +113,57 @@
 
 #plot-nudge .pn-field { display: grid; gap: 5px; color: var(--pn-muted); }
 #plot-nudge .pn-profile { margin-bottom: 16px; }
-#plot-nudge .pn-tabs { display: flex; gap: 6px; margin: 12px 0; }
+#plot-nudge .pn-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+#plot-nudge .pn-tabs [data-tab] { display: inline-flex; align-items: center; gap: 6px; }
 #plot-nudge .pn-tabs [aria-pressed="true"] { background: var(--pn-hover); color: var(--pn-accent); }
+#plot-nudge .pn-tabs [data-tab] { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
+#plot-nudge .pn-field, #plot-nudge select { min-width: 0; }
+#plot-nudge small, #plot-nudge section > p { font-size: 13px; color: var(--pn-muted); }
+#plot-nudge [data-hint] { margin-top: -7px; }
+#plot-nudge [name="strength"] { width: 100%; margin: 3px 0; accent-color: var(--pn-accent); }
+#plot-nudge .pn-inline { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+#plot-nudge details { border-top: 1px solid var(--pn-border); padding-top: 8px; }
+#plot-nudge summary { cursor: pointer; font-weight: 550; padding: 3px 0; }
+#plot-nudge summary::marker { color: var(--pn-accent); }
+#plot-nudge .pn-stack { display: grid; gap: 10px; padding-top: 10px; }
+#plot-nudge [data-stories]:empty { display: none; }
+#plot-nudge .pn-story { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px 0; }
+#plot-nudge .pn-story details { width: 100%; overflow-wrap: anywhere; }
+#plot-nudge .pn-story button { min-height: 32px; padding: 4px 8px; }
+#plot-nudge-drafts[hidden], #plot-nudge-drafts button[hidden], #plot-nudge-composer[hidden] { display: none !important; }
+#plot-nudge-drafts:not([hidden]) {
+    display: flex;
+    flex: 0 0 100%;
+    order: 24;
+    gap: 6px;
+    padding: 3px 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    color: var(--SmartThemeBodyColor);
+    box-sizing: border-box;
+    touch-action: pan-y;
+    font-size: .9em;
+}
+#plot-nudge-drafts button {
+    color: inherit;
+    font: inherit;
+    background: transparent;
+    border: 1px solid var(--SmartThemeBorderColor);
+    border-radius: 6px;
+    padding: 3px 8px;
+    min-width: 34px;
+    min-height: 32px;
+    cursor: pointer;
+}
+#plot-nudge-drafts [data-undo] { margin-inline-start: auto; }
+#plot-nudge-drafts button:hover { color: var(--SmartThemeQuoteColor); }
+#plot-nudge .pn-tab-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--pn-accent);
+    box-shadow: 0 0 8px var(--pn-accent);
+}
 #plot-nudge-writer-entry[hidden] { display: none !important; }
 #plot-nudge-writer-entry [aria-disabled="true"] { opacity: .5; cursor: wait; }
 #plot-nudge :is(input[type=text], input[type=number], textarea, select) {
@@ -131,6 +185,22 @@
 #plot-nudge .pn-auto label { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
 #plot-nudge .pn-auto input:disabled { opacity: .5; }
 #plot-nudge .pn-actions { justify-content: flex-end; flex-wrap: wrap; padding-top: 3px; }
+#plot-nudge .pn-submit {
+    position: sticky;
+    bottom: calc(-1 * var(--pn-pad));
+    z-index: 1;
+    background: var(--pn-surface);
+    backdrop-filter: blur(12px);
+    margin: 12px 0 calc(-1 * var(--pn-pad));
+    padding-block: 8px 13px;
+    border-top: 1px solid var(--pn-border);
+}
+#plot-nudge .pn-submit button { flex: 1 1 auto; }
+@media (max-width: 430px) {
+    #plot-nudge .pn-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #plot-nudge .pn-actions { gap: 6px; }
+    #plot-nudge .pn-actions button { padding-inline: 6px; }
+}
 #plot-nudge [data-now] {
     border-color: var(--pn-accent);
     background: color-mix(in srgb, var(--pn-input), var(--pn-accent) 18%);
@@ -175,5 +245,363 @@
 }
 #plot-nudge-composer button:focus-visible { outline: 2px solid var(--SmartThemeQuoteColor); }
 #plot-nudge-composer button:disabled { opacity: .5; cursor: wait; }
+#plot-nudge-composer button[data-action="datetime"].is-active { color: var(--SmartThemeQuoteColor); }
 #plot-nudge-composer [role="status"] { margin-inline-start: 4px; font-size: .8em; }
 #plot-nudge-composer [role="status"]:empty { display: none; }
+
+/* Date & Time panel */
+#plot-nudge .pn-dt-body {
+    display: grid;
+    gap: 12px;
+}
+#plot-nudge .pn-dt-empty {
+    margin: 12px 0 4px;
+    color: var(--pn-muted);
+    text-align: center;
+}
+#plot-nudge .pn-dt-hero {
+    padding: 14px 16px;
+    border: 1px solid var(--pn-border);
+    border-radius: 12px;
+    background: var(--pn-input);
+    transition: border-color .2s ease, background .2s ease;
+}
+#plot-nudge .pn-dt-hero.is-active {
+    border-color: color-mix(in srgb, var(--pn-border), var(--pn-accent) 45%);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--pn-input), var(--pn-accent) 14%), var(--pn-input) 65%);
+}
+#plot-nudge .pn-dt-hero-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+#plot-nudge .pn-dt-hero-time {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+}
+#plot-nudge .pn-dt-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--pn-border);
+    background: color-mix(in srgb, var(--pn-surface), var(--pn-text) 6%);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+#plot-nudge .pn-dt-hero-date {
+    margin-top: 4px;
+    color: var(--pn-muted);
+    font-size: 14px;
+}
+#plot-nudge .pn-dt-hero-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid color-mix(in srgb, var(--pn-border) 65%, transparent);
+}
+#plot-nudge .pn-dt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--pn-surface), var(--pn-text) 7%);
+    color: var(--pn-muted);
+    font-size: 12px;
+    font-weight: 550;
+}
+#plot-nudge .pn-dt-pill.is-active {
+    background: color-mix(in srgb, var(--pn-input), var(--pn-accent) 22%);
+    color: var(--pn-accent);
+}
+#plot-nudge .pn-dt-mini-btn {
+    min-height: 28px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 550;
+}
+
+#plot-nudge .pn-dt-card {
+    padding: 12px;
+    border: 1px solid var(--pn-border);
+    border-radius: 12px;
+    background: var(--pn-input);
+}
+
+/* Calendar */
+#plot-nudge .pn-dt-cal-head {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+#plot-nudge .pn-dt-icon-btn {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 8px;
+    font-size: 20px;
+    line-height: 1;
+}
+#plot-nudge .pn-dt-cal-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 0;
+}
+#plot-nudge .pn-dt-cal-title select {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 auto;
+    max-width: 150px;
+    padding: 6px 8px;
+    font-weight: 600;
+    text-align: center;
+}
+#plot-nudge .pn-dt-cal-title input[type=number] {
+    width: 74px;
+    padding: 6px 8px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+#plot-nudge .pn-dt-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--pn-muted);
+}
+#plot-nudge .pn-dt-weekdays .is-weekend {
+    color: color-mix(in srgb, var(--pn-muted), var(--pn-accent) 45%);
+}
+#plot-nudge .pn-dt-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+#plot-nudge .pn-dt-day {
+    display: grid;
+    place-items: center;
+    min-height: 36px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 8px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+#plot-nudge .pn-dt-day.is-outside {
+    opacity: .36;
+}
+#plot-nudge .pn-dt-day.is-weekend:not(.is-selected) {
+    color: color-mix(in srgb, var(--pn-text), var(--pn-accent) 30%);
+}
+#plot-nudge .pn-dt-day.is-today:not(.is-selected) {
+    border-color: color-mix(in srgb, var(--pn-accent) 55%, transparent);
+    font-weight: 650;
+}
+#plot-nudge .pn-dt-day.is-selected {
+    border-color: var(--pn-accent);
+    background: color-mix(in srgb, var(--pn-input), var(--pn-accent) 28%);
+    color: var(--pn-text);
+    font-weight: 700;
+    box-shadow: 0 2px 10px color-mix(in srgb, var(--pn-accent) 25%, transparent);
+}
+
+/* Clock & Time Picker */
+#plot-nudge .pn-dt-clock {
+    display: grid;
+    gap: 12px;
+}
+#plot-nudge .pn-dt-time-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+#plot-nudge .pn-dt-spinner {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+}
+#plot-nudge .pn-dt-step {
+    display: grid;
+    place-items: center;
+    width: 68px;
+    min-height: 28px;
+    padding: 0;
+    border-color: transparent;
+    border-radius: 7px;
+    color: var(--pn-muted);
+    font-size: 11px;
+    line-height: 1;
+}
+#plot-nudge .pn-dt-step:hover:not(:disabled) {
+    color: var(--pn-text);
+}
+#plot-nudge .pn-dt-spinner input[type=number] {
+    width: 68px;
+    padding: 6px 4px;
+    border-radius: 9px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    -moz-appearance: textfield;
+}
+#plot-nudge .pn-dt-spinner input[type=number]::-webkit-inner-spin-button,
+#plot-nudge .pn-dt-spinner input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+#plot-nudge .pn-dt-colon {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--pn-muted);
+    line-height: 1;
+    padding-bottom: 2px;
+}
+
+/* Day-timeline slider */
+#plot-nudge .pn-dt-slider-wrap {
+    display: grid;
+    gap: 5px;
+    padding: 0 2px;
+}
+#plot-nudge .pn-dt-slider-wrap input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 10px;
+    margin: 6px 0;
+    border-radius: 999px;
+    border: 1px solid var(--pn-border);
+    background: linear-gradient(90deg,
+        #1e2749 0%,
+        #373b6e 18%,
+        #d4846a 28%,
+        #7eb6e6 50%,
+        #c8745c 76%,
+        #323461 88%,
+        #1e2749 100%);
+    cursor: pointer;
+}
+#plot-nudge .pn-dt-slider-wrap input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2px solid var(--pn-accent);
+    background: var(--pn-text);
+    box-shadow: 0 2px 8px #0007;
+    cursor: grab;
+}
+#plot-nudge .pn-dt-slider-wrap input[type=range]::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--pn-accent);
+    background: var(--pn-text);
+    box-shadow: 0 2px 8px #0007;
+    cursor: grab;
+}
+#plot-nudge .pn-dt-slider-marks {
+    display: flex;
+    justify-content: space-between;
+    color: var(--pn-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Presets & shifts */
+#plot-nudge .pn-dt-chips {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+#plot-nudge .pn-dt-shifts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+#plot-nudge .pn-dt-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+#plot-nudge .pn-dt-chip-subtle {
+    border-color: color-mix(in srgb, var(--pn-border) 70%, transparent);
+    color: var(--pn-muted);
+}
+#plot-nudge .pn-dt-chip-subtle:hover:not(:disabled) {
+    color: var(--pn-text);
+}
+
+/* Depth footer */
+#plot-nudge .pn-dt-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding-top: 2px;
+    color: var(--pn-muted);
+    font-size: 12px;
+}
+#plot-nudge .pn-dt-depth {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+#plot-nudge .pn-dt-depth input[type=number] {
+    width: 56px;
+    padding: 4px 6px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+#plot-nudge .pn-dt-hint {
+    font-size: 12px;
+    opacity: .85;
+}
+
+@media (max-width: 380px) {
+    #plot-nudge .pn-dt-chips:not(.pn-dt-shifts) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    #plot-nudge .pn-dt-hero-time {
+        font-size: 28px;
+    }
+    #plot-nudge .pn-dt-day {
+        min-height: 34px;
+    }
+}
